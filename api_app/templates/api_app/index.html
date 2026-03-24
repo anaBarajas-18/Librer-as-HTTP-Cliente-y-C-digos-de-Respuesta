@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumidor de API - Países del Mundo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .resultado {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .status-code {
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 5px;
+        }
+        
+        .pais-info {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .pais-bandera {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .pais-bandera img {
+            max-width: 250px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .pais-detalles {
+            flex: 2;
+        }
+        
+        .pais-detalles h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .detail-item {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            transition: transform 0.2s;
+        }
+        
+        .detail-item:hover {
+            transform: translateX(5px);
+            background: #e9ecef;
+        }
+        
+        .detail-item strong {
+            display: inline-block;
+            width: 120px;
+            color: #555;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            margin: 0 5px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .map-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 15px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .map-link:hover {
+            background: #218838;
+        }
+        
+        .analisis {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+        
+        .analisis h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .analisis h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+        }
+        
+        .analisis p {
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        
+        .analisis ul {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .analisis li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .comparacion {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .codigo-ejemplo {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        
+        .ejemplos {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+        
+        .ejemplos h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .ejemplos span {
+            display: inline-block;
+            background: #ffc107;
+            color: #333;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .ejemplos span:hover {
+            transform: scale(1.05);
+            background: #e0a800;
+        }
+        
+        @media (max-width: 768px) {
+            .pais-info {
+                flex-direction: column;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .detail-item strong {
+                width: 100%;
+                display: block;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Consultor de Países del Mundo</h1>
+            <p>Consumiendo API RestCountries con manejo de errores</p>
+        </div>
+        
+        <div class="card">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="pais_nombre">Nombre del País (en inglés o español):</label>
+                    <input type="text" 
+                           id="pais_nombre" 
+                           name="pais_nombre" 
+                           placeholder="Ej: Mexico, Spain, Colombia, Argentina, Peru"
+                           required>
+                </div>
+                <button type="submit">Buscar País</button>
+            </form>
+            
+            <div class="ejemplos">
+                <h4>Ejemplos de búsqueda:</h4>
+                <span onclick="document.getElementById('pais_nombre').value='Mexico'">🇲🇽 México</span>
+                <span onclick="document.getElementById('pais_nombre').value='Spain'">🇪🇸 España</span>
+                <span onclick="document.getElementById('pais_nombre').value='Argentina'">🇦🇷 Argentina</span>
+                <span onclick="document.getElementById('pais_nombre').value='Colombia'">🇨🇴 Colombia</span>
+                <span onclick="document.getElementById('pais_nombre').value='Peru'">🇵🇪 Perú</span>
+                <span onclick="document.getElementById('pais_nombre').value='Chile'">🇨🇱 Chile</span>
+                <span onclick="document.getElementById('pais_nombre').value='Brazil'">🇧🇷 Brasil</span>
+                <span onclick="document.getElementById('pais_nombre').value='France'">🇫🇷 Francia</span>
+            </div>
+        </div>
+        
+        {% if mensaje_usuario %}
+        <div class="card resultado {% if error_ocurrido %}error{% else %}success{% endif %}">
+            <div class="status-code">
+                Código de respuesta HTTP: <strong>{{ status_code }}</strong>
+            </div>
+            
+            <div class="mensaje">
+                <strong>Mensaje:</strong> {{ mensaje_usuario }}
+            </div>
+            
+            {% if datos %}
+            <div class="pais-info">
+                <div class="pais-bandera">
+                    {% if datos.bandera %}
+                    <img src="{{ datos.bandera }}" alt="Bandera de {{ datos.nombre }}">
+                    {% endif %}
+                </div>
+                <div class="pais-detalles">
+                    <h3>{{ datos.nombre }}</h3>
+                    <div class="detail-item">
+                        <strong>Nombre oficial:</strong> {{ datos.nombre_oficial }}
+                    </div>
+                    <div class="detail-item">
+                        <strong>Capital:</strong> {{ datos.capital }}
+                    </div>
+                    <div class="detail-item">
+                        <strong>Continente:</strong> {{ datos.continente }}
+                    </div>
+                    <div class="detail-item">
+                        <strong> Región:</strong> {{ datos.region }} {% if datos.subregion %} ({{ datos.subregion }}){% endif %}
+                    </div>
+                    <div class="detail-item">
+                        <strong>Población:</strong> {{ datos.poblacion }} habitantes
+                    </div>
+                    <div class="detail-item">
+                        <strong>Área:</strong> {{ datos.area }} km²
+                    </div>
+                    <div class="detail-item">
+                        <strong> Idiomas:</strong>
+                        {% for idioma in datos.idiomas %}
+                        <span class="badge">{{ idioma }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="detail-item">
+                        <strong> Monedas:</strong>
+                        {% for moneda in datos.monedas %}
+                        <span class="badge">{{ moneda }}</span>
+                        {% endfor %}
+                    </div>
+                    {% if datos.mapa %}
+                    <div class="detail-item">
+                        <strong>Mapa:</strong>
+                        <a href="{{ datos.mapa }}" target="_blank" class="map-link">Ver en Google Maps</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <div class="card analisis">
+            <h2>Análisis del Manejo de Errores en Aplicaciones Web</h2>
+            
+            <h3>¿Por qué es importante manejar errores?</h3>
+            <p>El manejo adecuado de errores es fundamental en aplicaciones web porque determina la experiencia del usuario y la robustez del sistema. Sin un manejo correcto de errores, una aplicación puede:</p>
+            <ul>
+                <li><strong>Fallar silenciosamente</strong> - Dejando al usuario sin saber qué ocurrió</li>
+                <li><strong>Mostrar información sensible</strong> - Exponiendo detalles internos del sistema</li>
+                <li><strong>Perder datos</strong> - Sin recuperación adecuada ante fallos</li>
+                <li><strong>Generar frustración</strong> - Usuarios confundidos sin mensajes claros</li>
+            </ul>
+            
+            <h3>Riesgos de no manejar errores adecuadamente</h3>
+            <ul>
+                <li><strong>Vulnerabilidades de seguridad:</strong> Stack traces expuestos pueden revelar estructura del sistema</li>
+                <li><strong>Pérdida de confianza:</strong> Usuarios abandonan aplicaciones que fallan sin explicación</li>
+                <li><strong>Problemas de mantenimiento:</strong> Errores no manejados dificultan debugging y monitoreo</li>
+                <li><strong>Inconsistencia de datos:</strong> Transacciones incompletas sin rollback adecuado</li>
+                <li><strong>Impacto económico:</strong> Aplicaciones inestables generan pérdidas directas e indirectas</li>
+            </ul>
+            
+            <h3>Cómo ayudan los códigos de respuesta HTTP</h3>
+            <p>Los códigos HTTP son el lenguaje universal entre cliente y servidor. Proporcionan información estandarizada sobre el resultado de una solicitud:</p>
+            
+            <div class="comparacion">
+                <h4>Categorías de códigos HTTP:</h4>
+                <ul>
+                    <li><strong>2xx (Éxito):</strong> La solicitud fue procesada correctamente (200, 201)</li>
+                    <li><strong>3xx (Redirección):</strong> Se necesita acción adicional (301, 302)</li>
+                    <li><strong>4xx (Error del cliente):</strong> Problemas con la solicitud (404, 401, 403, 429)</li>
+                    <li><strong>5xx (Error del servidor):</strong> Fallos en el servidor (500, 502, 503)</li>
+                </ul>
+            </div>
+            
+            <h3>Comparativa de errores implementados</h3>
+            <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                <thead style="background: #667eea; color: white;">
+                    <tr>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Código</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Significado</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Acción del Usuario</th>
+                        <th style="padding: 10px; border: 1px solid #ddd;">Manejo Implementado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;">200</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">OK</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Ver datos del país</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Mostrar información completa del país</td>
+                    </tr>
+                    <tr style="background: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #ddd;">404</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Not Found</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Verificar nombre ingresado</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Mensaje amigable de "País no encontrado"</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;">429</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Too Many Requests</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Esperar antes de reintentar</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;"> Mensaje de límite de solicitudes</td>
+                    </tr>
+                    <tr style="background: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #ddd;">500</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Server Error</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Intentar más tarde</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;"> Mensaje de error del servidor</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Timeout</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">408/503</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Verificar conexión</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">Manejo de timeout y conexión</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Reflexión sobre la implementación en Django</h3>
+            <p>Implementar este manejo de errores en Django ha sido una experiencia enriquecedora que demuestra la importancia de anticipar fallos. Algunas reflexiones clave:</p>
+            <ul>
+                <li><strong>Django facilita la estructura:</strong> La separación de vistas, templates y lógica de negocio permite implementar manejo de errores de manera ordenada y mantenible.</li>
+                <li><strong>Excepciones controladas:</strong> Usar try/except con requests nos permite capturar diferentes tipos de errores (timeout, conexión, HTTP) y responder apropiadamente según el contexto.</li>
+                <li><strong>Experiencia de usuario mejorada:</strong> Mensajes claros según el código HTTP ayudan al usuario a entender qué ocurrió y cómo proceder, mejorando la usabilidad.</li>
+                <li><strong>Logging importante:</strong> Registrar errores (aunque no se muestra aquí) es crucial para monitoreo y debugging en producción, permitiendo identificar patrones de fallo.</li>
+                <li><strong>Escalabilidad:</strong> Esta estructura permite fácilmente agregar nuevas APIs manteniendo el mismo patrón de manejo de errores, promoviendo la reutilización de código.</li>
+                <li><strong>Manejo específico:</strong> Diferentes códigos requieren diferentes respuestas - 404 merece un mensaje diferente a 429 o 500, cada uno con su propia estrategia de recuperación.</li>
+            </ul>
+            
+            <h3>Mejores prácticas aprendidas</h3>
+            <div class="codigo-ejemplo">
+                # Buenas prácticas implementadas:<br>
+                1. Timeouts en requests para evitar bloqueos infinitos<br>
+                2. Manejo específico por tipo de error y código HTTP<br>
+                3. Mensajes amigables y accionables para el usuario<br>
+                4. Logging para depuración en producción<br>
+                5. Validación de datos de entrada antes de la consulta<br>
+                6. Separación de responsabilidades (cliente API separado de vistas)<br>
+                7. Manejo de límites de tasa (rate limiting) con código 429<br>
+                8.  Fallbacks y mensajes contextuales según el error
+            </div>
+            
+            <h3>Estadísticas de códigos HTTP comunes</h3>
+            <div class="comparacion">
+                <ul>
+                    <li><strong>2xx (Éxito - 70%):</strong> Respuestas normales, datos mostrados correctamente</li>
+                    <li><strong>4xx (Error Cliente - 20%):</strong> Problemas con la solicitud del usuario</li>
+                    <li><strong>5xx (Error Servidor - 8%):</strong> Problemas en el servidor de la API</li>
+                    <li><strong>Timeout/Conexión - 2%:</strong> Problemas de red o latencia</li>
+                </ul>
+            </div>
+            
+            <h3> Conclusión</h3>
+            <p>El manejo de errores no es solo una buena práctica, es una necesidad fundamental en aplicaciones web modernas. Los códigos HTTP proporcionan un framework estandarizado que, combinado con mensajes claros y recuperación adecuada, construye aplicaciones robustas y confiables. Esta implementación en Django demuestra cómo manejar diferentes escenarios de error manteniendo una experiencia de usuario profesional y consistente. La clave está en anticipar los posibles fallos, proporcionar feedback significativo y mantener la aplicación estable incluso cuando los servicios externos fallan.</p>
+            
+            <p style="margin-top: 20px; font-style: italic; color: #667eea;">"Un sistema robusto no es aquel que nunca falla, sino aquel que maneja sus fallos de manera elegante y transparente para el usuario."</p>
+        </div>
+    </div>
+    
+    <script>
+        // Función para auto-completar ejemplos al hacer clic
+        function autoCompletarPais(pais) {
+            document.getElementById('pais_nombre').value = pais;
+        }
+    </script>
+</body>
+</html>
